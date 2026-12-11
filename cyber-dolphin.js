@@ -1,8 +1,7 @@
 /*!
- * Cyber Dolphin Canvas
- * Zero-dependency procedural 3D low-poly hologram dolphin for HTML5 Canvas 2D.
- * Design & Animation by C4U TECH (Saifuz Zaman) - https://c4utech.com
- * MIT License
+ * Cyber Dolphin Canvas — Procedural 3D Low-Poly Hologram Dolphin (HTML5 Canvas 2D)
+ * Copyright (c) 2026 C4U TECH (Saifuz Zaman) - https://c4utech.com
+ * Licensed under the MIT License. Keep this copyright notice in copies.
  *
  * A real 3D mesh (lofted body, rostrum, melon, falcate dorsal fin, pectoral
  * fins and horizontal flukes) is generated at load, then projected, depth

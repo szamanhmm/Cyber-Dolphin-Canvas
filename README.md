@@ -2,8 +2,9 @@
 
 Procedural low-poly wireframe dolphin built purely on **HTML5 2D Canvas**. The dolphin rises from the **deep ocean**, leaps through the **shallow coast**, flicks its tail through a headline word (the word changes color for one second), then dives back into the deep.
 
-**Zero dependencies. Zero WebGL. Zero 3D model downloads. One ~15 KB file.**
+**Zero dependencies. Zero WebGL. Zero 3D model downloads. One ~26 KB file.**
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-0891b2?style=flat-square)](https://szamanhmm.github.io/Cyber-Dolphin-Canvas/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0f172a?style=flat-square)](./LICENSE)
 [![Author](https://img.shields.io/badge/Author-C4U_TECH_%C2%B7_Saifuz_Zaman-0891b2?style=flat-square)](https://c4utech.com)
 
@@ -69,6 +70,8 @@ Keep hero copy above the canvas with `position: relative; z-index: 30` (canvas d
 
 Returns `{ replay(), setTheme(theme), renderAt(seconds), destroy() }`. `renderAt` draws a single still frame (useful for screenshots and tests).
 
-## License
+## License & Attribution
 
-MIT. Design and animation by [C4U TECH (Saifuz Zaman)](https://c4utech.com). Keep the copyright header when copying.
+Licensed under the [MIT License](./LICENSE). You are free to copy, customize, and ship this in personal or commercial projects—just keep the copyright and license header intact in the source file.
+
+Public credit is not required, though a shoutout to [C4U TECH](https://c4utech.com) (Saifuz Zaman) is always appreciated. If this saved you build time or inspired your hero section, consider leaving a [Star on GitHub](https://github.com/szamanhmm/Cyber-Dolphin-Canvas)!
