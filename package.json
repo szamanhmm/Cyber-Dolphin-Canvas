@@ -1,0 +1,11 @@
+{
+  "name": "cyber-dolphin-canvas",
+  "version": "1.0.0",
+  "description": "Zero-dependency procedural low-poly HTML5 Canvas dolphin hero animation. Leaps from the deep ocean, flicks its tail through a headline word, dives back. By C4U TECH (Saifuz Zaman).",
+  "main": "cyber-dolphin.js",
+  "files": ["cyber-dolphin.js"],
+  "keywords": ["canvas", "animation", "dolphin", "low-poly", "hero", "zero-dependency"],
+  "author": "Saifuz Zaman <https://c4utech.com>",
+  "license": "MIT",
+  "repository": "github:szamanhmm/Cyber-Dolphin-Canvas"
+}

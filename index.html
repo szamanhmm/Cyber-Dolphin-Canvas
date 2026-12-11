@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cyber Dolphin Canvas | Low-Poly Hero Animation by C4U TECH</title>
+    <meta
+      name="description"
+      content="Zero-dependency procedural low-poly HTML5 Canvas dolphin hero animation. The dolphin leaps out of the deep ocean and flicks its tail through a headline word, then dives back. By C4U TECH (Saifuz Zaman)."
+    />
+    <meta name="author" content="C4U TECH (Saifuz Zaman)" />
+    <style>
+      :root {
+        --bg: #f4f9fb;
+        --ink: #0b1620;
+        --muted: #4b6070;
+        --accent: #0891b2;
+        --touch: #e11d48;
+        --border: #cfdde6;
+      }
+      [data-theme='dark'] {
+        --bg: #040b10;
+        --ink: #eaf6fb;
+        --muted: #8ba3b3;
+        --accent: #22d3ee;
+        --touch: #fb7185;
+        --border: rgba(255, 255, 255, 0.12);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      .hero {
+        position: relative;
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 7fr 5fr;
+        align-items: center;
+        padding: 48px clamp(24px, 6vw, 96px);
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse at 85% 110%, rgba(30, 64, 175, 0.35), transparent 60%),
+          radial-gradient(ellipse at 20% 0%, rgba(34, 211, 238, 0.1), transparent 55%),
+          var(--bg);
+      }
+      .copy { position: relative; z-index: 30; max-width: 620px; }
+      .eyebrow { font-size: 12px; letter-spacing: 0.18em; color: var(--accent); margin: 0 0 16px; }
+      h1 { font-size: clamp(40px, 6vw, 76px); line-height: 1.04; margin: 0 0 20px; }
+      #target-word { color: var(--accent); transition: color 0.25s ease, text-shadow 0.25s ease; }
+      #target-word.touched { color: var(--touch); text-shadow: 0 0 24px var(--touch); }
+      p.lead { color: var(--muted); font-size: 18px; line-height: 1.6; margin: 0 0 28px; }
+      button {
+        padding: 10px 18px;
+        margin-right: 8px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+        font: inherit;
+      }
+      button:hover { border-color: var(--accent); color: var(--accent); }
+      .stage { min-height: 360px; }
+      @media (max-width: 800px) {
+        .hero { grid-template-columns: 1fr; }
+        .stage { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="hero" id="dolphin-hero">
+      <div class="copy">
+        <p class="eyebrow">CYBER DOLPHIN CANVAS / C4U TECH</p>
+        <h1>Ship Software That Makes <span id="target-word">Waves.</span></h1>
+        <p class="lead">
+          A zero-dependency low-poly canvas dolphin leaps from the deep ocean, flicks its tail through
+          the word above, and dives back into the deep.
+        </p>
+        <button id="toggle-theme" type="button">Toggle Day / Night</button>
+        <button id="replay" type="button">Replay Leap</button>
+      </div>
+      <div class="stage" id="dolphin-stage"></div>
+    </section>
+
+    <script src="./cyber-dolphin.js"></script>
+    <script>
+      var theme = 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      var word = document.getElementById('target-word');
+      var dolphin = window.createCyberDolphin({
+        container: document.getElementById('dolphin-hero'),
+        stageEl: document.getElementById('dolphin-stage'),
+        targetEl: word,
+        theme: theme,
+        loop: true,
+        autoStart: !/[?&]t=/.test(location.search),
+        loopDelayMs: 4000,
+        touchHoldMs: 1000,
+        onTargetTouch: function (active) {
+          word.classList.toggle('touched', active);
+        },
+      });
+      var m = /[?&]t=([\d.]+)/.exec(location.search);
+      if (m) dolphin.renderAt(parseFloat(m[1]));
+      document.getElementById('toggle-theme').addEventListener('click', function () {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        dolphin.setTheme(theme);
+      });
+      document.getElementById('replay').addEventListener('click', function () {
+        dolphin.replay();
+      });
+    </script>
+  </body>
+</html>
