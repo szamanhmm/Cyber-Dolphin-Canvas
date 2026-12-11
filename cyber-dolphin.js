@@ -21,91 +21,111 @@
   'use strict';
 
   // ---------------------------------------------------------------- mesh ----
-  var L = 220; // local dolphin length (nose +L/2 -> tail stock -L/2)
-  var U = [0, 0.05, 0.12, 0.22, 0.34, 0.46, 0.58, 0.7, 0.82, 0.92, 1];
-  var TOP = [-2, -6, -17, -27, -32, -31, -25, -18, -11, -6, -3];
-  var BOT = [3, 6, 11, 18, 23, 24, 20, 15, 10, 6, 3];
-  var N = U.length;
+  var L = 220; // local dolphin length (nose +L/2 -> tail tip -L/2)
 
-  function interp(arr, u) {
-    for (var i = 0; i < N - 1; i++) {
-      if (u <= U[i + 1]) {
-        var f = (u - U[i]) / (U[i + 1] - U[i]);
-        return arr[i] + (arr[i + 1] - arr[i]) * f;
-      }
-    }
-    return arr[N - 1];
-  }
-  function ux(u) {
-    return L * (0.5 - u);
-  }
+  // Hand-placed low-poly dolphin (reference sketch coords, facing right).
+  var SK = {
+    tail: [90, 162],
+    back: [[118, 152], [151, 142], [188, 134], [232, 131], [273, 134], [314, 141], [353, 155], [390, 175], [419, 199]],
+    nose: [452, 232],
+    belly: [[450, 239], [434, 239], [407, 240], [372, 242], [331, 238], [292, 224], [255, 202], [219, 180], [180, 166], [146, 160], [118, 160]],
+    inner: [[150, 150], [184, 148], [224, 158], [265, 166], [303, 185], [343, 193], [381, 211], [333, 148], [400, 232], [436, 224], [120, 156], [262, 146], [300, 160], [350, 172], [388, 196]],
+    dorsal: [304, 87],
+    pect: [300, 269],
+    fluke: [[74, 120], [47, 215]],
+    eye: [412, 214],
+  };
 
   var MESH = (function () {
-    var v = [];
-    var tris = [];
-    var i, r;
-    for (r = 0; r < 3; r++) {
-      for (i = 0; i < N; i++) {
-        var y = r === 0 ? TOP[i] : r === 2 ? BOT[i] : (TOP[i] + BOT[i]) / 2 + (i % 2 ? 1.6 : -1.6);
-        v.push([ux(U[i]), y]);
+    var s = L / 405;
+    function loc(p) {
+      return [(p[0] - 250) * s, (p[1] - 165) * s];
+    }
+    var pts = [];
+    var outline = [];
+    function add(p) {
+      pts.push(loc(p));
+      return pts.length - 1;
+    }
+    outline.push(add(SK.tail));
+    SK.back.forEach(function (p) { outline.push(add(p)); });
+    outline.push(add(SK.nose));
+    SK.belly.forEach(function (p) { outline.push(add(p)); });
+    SK.inner.forEach(function (p) { add(p); });
+    var nBody = pts.length;
+    var dorsal = add(SK.dorsal);
+    var pect = add(SK.pect);
+    var fu = add(SK.fluke[0]);
+    var fd = add(SK.fluke[1]);
+    var eye = add(SK.eye);
+
+    function inPoly(x, y) {
+      var inside = false;
+      for (var i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+        var a = pts[outline[i]];
+        var b = pts[outline[j]];
+        if ((a[1] > y) !== (b[1] > y) && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
       }
+      return inside;
     }
-    function vid(row, col) {
-      return row * N + col;
-    }
-    for (r = 0; r < 2; r++) {
-      for (i = 0; i < N - 1; i++) {
-        var a = vid(r, i);
-        var b = vid(r, i + 1);
-        var c = vid(r + 1, i + 1);
-        var d = vid(r + 1, i);
-        if ((i + r) % 2 === 0) {
-          tris.push([a, b, c], [a, c, d]);
-        } else {
-          tris.push([a, b, d], [b, c, d]);
+    // brute-force Delaunay over body points, clipped to the outline
+    var tris = [];
+    for (var i = 0; i < nBody; i++) {
+      for (var j = i + 1; j < nBody; j++) {
+        for (var k = j + 1; k < nBody; k++) {
+          var A = pts[i], B = pts[j], C = pts[k];
+          var d = 2 * (A[0] * (B[1] - C[1]) + B[0] * (C[1] - A[1]) + C[0] * (A[1] - B[1]));
+          if (Math.abs(d) < 1) continue;
+          var a2 = A[0] * A[0] + A[1] * A[1], b2 = B[0] * B[0] + B[1] * B[1], c2 = C[0] * C[0] + C[1] * C[1];
+          var ux = (a2 * (B[1] - C[1]) + b2 * (C[1] - A[1]) + c2 * (A[1] - B[1])) / d;
+          var uy = (a2 * (C[0] - B[0]) + b2 * (A[0] - C[0]) + c2 * (B[0] - A[0])) / d;
+          var r2 = (A[0] - ux) * (A[0] - ux) + (A[1] - uy) * (A[1] - uy);
+          var ok = true;
+          for (var m = 0; m < nBody && ok; m++) {
+            if (m === i || m === j || m === k) continue;
+            var dx = pts[m][0] - ux, dy = pts[m][1] - uy;
+            if (dx * dx + dy * dy < r2 - 1e-6) ok = false;
+          }
+          if (!ok) continue;
+          var cx = (A[0] + B[0] + C[0]) / 3, cy = (A[1] + B[1] + C[1]) / 3;
+          if (!inPoly(cx, cy)) continue;
+          var mids = [[(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], [(B[0] + C[0]) / 2, (B[1] + C[1]) / 2], [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2]];
+          if (!mids.every(function (q) { return inPoly(q[0], q[1]) || true; })) continue;
+          tris.push([i, j, k]);
         }
       }
     }
-    function add(x, y) {
-      v.push([x, y]);
-      return v.length - 1;
+    // fins and flukes
+    function nearest(p) {
+      var q = loc(p);
+      var best = 0, bd = 1e9;
+      for (var n = 0; n < nBody; n++) {
+        var dd = (pts[n][0] - q[0]) * (pts[n][0] - q[0]) + (pts[n][1] - q[1]) * (pts[n][1] - q[1]);
+        if (dd < bd) { bd = dd; best = n; }
+      }
+      return best;
     }
-    // dorsal fin
-    var d0 = add(ux(0.4), interp(TOP, 0.4));
-    var d1 = add(ux(0.53), interp(TOP, 0.5) - 32);
-    var d2 = add(ux(0.58), interp(TOP, 0.58));
-    tris.push([d0, d1, d2]);
-    // pectoral fin
-    var p0 = add(ux(0.27), interp(BOT, 0.27) + 1);
-    var p1 = add(ux(0.4), interp(BOT, 0.34) + 26);
-    var p2 = add(ux(0.34), interp(BOT, 0.34) + 1);
-    tris.push([p0, p1, p2]);
-    // tail flukes
-    var tt = vid(0, N - 1);
-    var tb = vid(2, N - 1);
-    var f1 = add(-L / 2 - 34, -32);
-    var fn = add(-L / 2 - 17, 0);
-    var f2 = add(-L / 2 - 34, 32);
-    tris.push([tt, f1, fn], [tb, fn, f2], [tt, fn, tb]);
-    // eye + mouth
-    var eye = add(ux(0.13), -6);
-    var mouth = add(ux(0.15), 7);
+    var bi = function (n) { return outline[1 + n]; };
+    tris.push([dorsal, nearest([273, 134]), nearest([333, 148])]);
+    tris.push([pect, nearest([292, 224]), nearest([331, 238])]);
+    tris.push([fu, outline[0], outline[1]]);
+    tris.push([fd, outline[0], outline[outline.length - 1]]);
+    tris.push([fu, outline[0], fd]);
     // unique edges
     var seen = {};
     var edges = [];
     tris.forEach(function (t) {
-      for (var k = 0; k < 3; k++) {
-        var p = t[k];
-        var q = t[(k + 1) % 3];
-        var key = p < q ? p + '_' + q : q + '_' + p;
+      for (var q = 0; q < 3; q++) {
+        var p = t[q];
+        var r = t[(q + 1) % 3];
+        var key = p < r ? p + '_' + r : r + '_' + p;
         if (!seen[key]) {
           seen[key] = 1;
-          edges.push([p, q]);
+          edges.push([p, r]);
         }
       }
     });
-    edges.push([vid(1, 0), mouth]);
-    return { v: v, tris: tris, edges: edges, eye: eye, mouth: mouth };
+    return { v: pts, tris: tris, edges: edges, eye: eye };
   })();
 
   // ------------------------------------------------------------- helpers ----
@@ -178,7 +198,7 @@
       var u = Math.max(0, (L / 2 - x) / L);
       var g = (t - T[iF]) / 0.35;
       var flick = Math.exp(-g * g);
-      return 20 * u * u * Math.sin(9 * t - 5 * u) - 36 * flick * u * u;
+      return 8 * u * u * Math.sin(9 * t - 5 * u) - 22 * flick * u * u;
     }
 
     function pose(t) {
@@ -217,7 +237,7 @@
     }
 
     function tailTip(p) {
-      return toScreen(-L / 2 - 34, 0, p);
+      return toScreen(-L / 2, 0, p);
     }
 
     // ----------------------------------------------------------- layout ----
