@@ -7,6 +7,8 @@ Procedural low-poly wireframe dolphin built purely on **HTML5 2D Canvas**. The d
 [![License: MIT](https://img.shields.io/badge/License-MIT-0f172a?style=flat-square)](./LICENSE)
 [![Author](https://img.shields.io/badge/Author-C4U_TECH_%C2%B7_Saifuz_Zaman-0891b2?style=flat-square)](https://c4utech.com)
 
+![Cyber Dolphin Canvas animated demo](./assets/demo.gif)
+![Cyber Dolphin Canvas day mode preview](./assets/preview-day.jpg)
 ![Cyber Dolphin Canvas night preview](./assets/preview-night.png)
 
 Sibling project: [Cyber-Hummingbird-Canvas](https://github.com/szamanhmm/Cyber-Hummingbird-Canvas).
